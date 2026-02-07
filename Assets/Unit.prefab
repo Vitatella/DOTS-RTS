@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 8778536618122747363}
   - component: {fileID: 716468323321710586}
   - component: {fileID: 313620868260964841}
-  m_Layer: 0
+  - component: {fileID: 3841926130692443364}
+  m_Layer: 7
   m_Name: Unit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -90,6 +91,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectionAuthoring
   VisualObject: {fileID: 4835521086017768651}
+--- !u!136 &3841926130692443364
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 1.7174522
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.8780598, z: 0}
 --- !u!1 &4835521086017768651
 GameObject:
   m_ObjectHideFlags: 0
