@@ -129,6 +129,7 @@ public class UnitsSelector : MonoBehaviour
         {
             entityManager.HasComponent<Unit>(hit.Entity);
             entityManager.SetComponentEnabled<Selection>(hit.Entity, true);
+            IsUnitsSelected = true;
         }
     }
 

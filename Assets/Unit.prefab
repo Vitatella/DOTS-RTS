@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 716468323321710586}
   - component: {fileID: 313620868260964841}
   - component: {fileID: 3841926130692443364}
+  - component: {fileID: 8611398171604799404}
+  - component: {fileID: 7728636659108620223}
   m_Layer: 7
   m_Name: Unit
   m_TagString: Untagged
@@ -114,6 +116,32 @@ CapsuleCollider:
   m_Height: 1.7174522
   m_Direction: 1
   m_Center: {x: 0, y: 0.8780598, z: 0}
+--- !u!114 &8611398171604799404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce4f5e139b401148a329f8b5e8f9fa6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TargetFinderAuthoring
+  SearchDistance: 5
+--- !u!114 &7728636659108620223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa18d5b579a374b48b6d920ac7ebbd08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitOrderAuthoring
+  DistanceToReachPoint: 2
 --- !u!1 &4835521086017768651
 GameObject:
   m_ObjectHideFlags: 0

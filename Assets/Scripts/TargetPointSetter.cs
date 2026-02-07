@@ -37,7 +37,6 @@ public class TargetPointSetter : MonoBehaviour
     public void SetTargetPosition()
     {
         SetTarget(_groundMousePositionFinder.GetGroundMousePosition());
-        Debug.Log(_groundMousePositionFinder.GetGroundMousePosition().ToString());
     }
 
     public void SetTarget(Vector3 targetPoint)
@@ -45,17 +44,18 @@ public class TargetPointSetter : MonoBehaviour
         Debug.Log("targetSet");
         _targetPoint.transform.position = targetPoint;
         EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<UnitMovement, Selection>().Build(entityManager);
+        EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<UnitOrder, Selection>().Build(entityManager);
 
         NativeArray<Entity> entityArray = query.ToEntityArray(Allocator.Temp);
-        NativeArray<UnitMovement> unitMovementArray = query.ToComponentDataArray<UnitMovement>(Allocator.Temp);
+        NativeArray<UnitOrder> unitMovementArray = query.ToComponentDataArray<UnitOrder>(Allocator.Temp);
         var destinationPoints = GenerateDestinationPoints(targetPoint, entityArray.Length);
         for (int i = 0; i < unitMovementArray.Length; i++)
         {
-            UnitMovement unitMovement = unitMovementArray[i];
-            unitMovement.DestinationPoint = destinationPoints[i];
-            unitMovementArray[i] = unitMovement;
-            entityManager.SetComponentData(entityArray[i], unitMovement);
+            UnitOrder unitOrder = unitMovementArray[i];
+            unitOrder.DestinationPoint = destinationPoints[i];
+            unitOrder.IsReachedDestinationPoint = false;
+            unitMovementArray[i] = unitOrder;
+            entityManager.SetComponentData(entityArray[i], unitOrder);
         }
         entityArray.Dispose();
         unitMovementArray.Dispose();
