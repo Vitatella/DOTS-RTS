@@ -41,7 +41,6 @@ public class TargetPointSetter : MonoBehaviour
 
     public void SetTarget(Vector3 targetPoint)
     {
-        Debug.Log("targetSet");
         _targetPoint.transform.position = targetPoint;
         EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
         EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<UnitOrder, Selection>().Build(entityManager);

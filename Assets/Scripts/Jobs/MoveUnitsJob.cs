@@ -2,12 +2,13 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
+using UnityEngine;
 
 partial struct MoveUnitsJob : IJobEntity
 {
     public float DeltaTime;
 
-    public void Execute(ref LocalTransform transform, in UnitMovement unitMovement, ref PhysicsVelocity physicsVelocity)
+    public void Execute(ref LocalTransform transform, ref UnitMovement unitMovement, ref PhysicsVelocity physicsVelocity)
     {
         float3 targetPosition = unitMovement.DestinationPoint;
 
@@ -25,15 +26,18 @@ partial struct MoveUnitsJob : IJobEntity
             {
                 physicsVelocity.Linear = math.normalize(targetPosition - transform.Position) * unitMovement.Speed;
                 physicsVelocity.Linear.y = 0;
+                unitMovement.IsMoving = true;
             }
             else
             {
                 physicsVelocity.Linear = float3.zero;
+                unitMovement.IsMoving = false;
             }
         }
         else
         {
             physicsVelocity.Linear = float3.zero;
+            unitMovement.IsMoving = false;
         }
     }
 }

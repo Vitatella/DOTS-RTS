@@ -1,7 +1,6 @@
 using System;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
@@ -34,6 +33,7 @@ public class UnitsSelector : MonoBehaviour
     public void Construct(World world)
     {
         _world = world;
+        Debug.Log(_world.ToString());
     }
 
     private void Start()
@@ -80,12 +80,13 @@ public class UnitsSelector : MonoBehaviour
 
     private void SelectUnitsInsideArea()
     {
-        Vector2 leftBottomCorner = new Vector2(Mathf.Min(SelectionStartPoint.x, SelectionEndPoint.x), Mathf.Min(SelectionStartPoint.y, SelectionEndPoint.y));
-        Vector2 rightTopCorner = new Vector2(Mathf.Max(SelectionStartPoint.x, SelectionEndPoint.x), Mathf.Max(SelectionStartPoint.y, SelectionEndPoint.y));
+        Rect selectionArea = new Rect(
+            Mathf.Min(SelectionStartPoint.x, SelectionEndPoint.x),
+            Mathf.Min(SelectionStartPoint.y, SelectionEndPoint.y),
+            Mathf.Abs(SelectionStartPoint.x - SelectionEndPoint.x),
+            Mathf.Abs(SelectionStartPoint.y - SelectionEndPoint.y)
+        );
 
-
-
-        Rect selectionArea = new Rect(leftBottomCorner, rightTopCorner - leftBottomCorner);
         Debug.Log($"{selectionArea.xMin}, {selectionArea.yMin},   {selectionArea.xMax}, {selectionArea.yMax}");
 
         EntityManager entityManager = _world.EntityManager;
@@ -94,6 +95,7 @@ public class UnitsSelector : MonoBehaviour
         NativeArray<Entity> entityArray = query.ToEntityArray(Allocator.Temp);
 
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+        Debug.Log(transforms.Length);
         for (int i = 0; i < transforms.Length; i++)
         {
             Vector2 screenUnitPosition = Camera.main.WorldToScreenPoint(transforms[i].Position);

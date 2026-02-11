@@ -16,7 +16,7 @@ class UnitMovementBaker : Baker<UnitMovementAuthoring>
         AddComponent(entity, new UnitMovement()
         {
             Speed = authoring.Speed,
-            RotationSpeed = authoring.RotationSpeed
+            RotationSpeed = authoring.RotationSpeed,
         });
     }
 }
@@ -26,4 +26,6 @@ struct UnitMovement : IComponentData
     public float Speed;
     public float RotationSpeed;
     public float3 DestinationPoint;
+
+    public bool IsMoving;
 }
