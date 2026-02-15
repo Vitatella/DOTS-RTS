@@ -21,5 +21,6 @@ class TargetFinderAuthoringBaker : Baker<TargetFinderAuthoring>
 public struct TargetFinder : IComponentData
 {
     public Entity Target;
-    public float SearchDistance;   
+    public float SearchDistance;
+    public float NextUpdateTime;
 }

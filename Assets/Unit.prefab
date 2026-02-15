@@ -17,6 +17,9 @@ GameObject:
   - component: {fileID: 7728636659108620223}
   - component: {fileID: 7841980651009868202}
   - component: {fileID: 4933518229756414792}
+  - component: {fileID: 5289461733966847987}
+  - component: {fileID: 3046891347770066417}
+  - component: {fileID: 8212110230769327321}
   m_Layer: 7
   m_Name: Unit
   m_TagString: Untagged
@@ -155,7 +158,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6669e80c4e914f4cb5a613bbff23576, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitVisualizationAuthoring
-  Visual: {fileID: 2339296629136066590, guid: 66871ba74817e4748b7853f709d5581c, type: 3}
+  Visual: {fileID: 4181513589200801276, guid: 7f12c5792318f9f4592d79b2e6bfadc7, type: 3}
 --- !u!114 &4933518229756414792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -169,6 +172,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAuthoring
   FractionIndex: 0
+--- !u!114 &5289461733966847987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c4c9dae0e4f7b7428dee290883a2e8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitAttackAuthoring
+  Range: 2
+  Rate: 1
+  Damage: 1
+--- !u!114 &3046891347770066417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 121c36d431e8eb74d8168e7ac98b9be7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackAuthoring
+--- !u!114 &8212110230769327321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355221283630167455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fa77eca22fe6a042b6a0766ef9e0c9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthAuthoring
+  MaxHealth: 100
 --- !u!1 &4835521086017768651
 GameObject:
   m_ObjectHideFlags: 0

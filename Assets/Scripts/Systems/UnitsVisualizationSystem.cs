@@ -28,6 +28,8 @@ public partial struct UnitsVisualizationSystem : ISystem
             {
                 Animator = playerVisualGameObject.GetComponent<Animator>()
             });
+            playerVisualGameObject.GetComponent<UnitEntityBinding>().SetEntity(entity);
+
         }
     }
 }

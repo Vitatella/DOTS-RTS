@@ -1,5 +1,4 @@
 using Unity.Burst;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -7,11 +6,11 @@ using Unity.Transforms;
 [BurstCompile]
 partial struct UnitOrderJob : IJobEntity
 {
-    [ReadOnly] public ComponentLookup<LocalToWorld> L2WLookup;
     public void Execute(in LocalTransform transform, in TargetFinder targetFinder, ref UnitMovement movement, ref UnitOrder order)
     {
         if (order.IsReachedDestinationPoint == false)
         {
+            order.IsAttack = false;
             if (math.distance(order.DestinationPoint, transform.Position) <= order.DistanceToReachPoint)
             {
                 order.IsReachedDestinationPoint = true;
@@ -19,16 +18,9 @@ partial struct UnitOrderJob : IJobEntity
             else
             {
                 movement.DestinationPoint = order.DestinationPoint;
+                movement.CanRotate = true;
+                movement.CanMove = true;
             }
         }
-        else if (targetFinder.Target != Entity.Null)
-        {
-            if (L2WLookup.HasComponent(targetFinder.Target))
-            {
-                float3 targetPos = L2WLookup[targetFinder.Target].Position;
-                movement.DestinationPoint = targetPos;
-            }
-        }
-
     }
 }

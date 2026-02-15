@@ -28,4 +28,6 @@ struct UnitMovement : IComponentData
     public float3 DestinationPoint;
 
     public bool IsMoving;
+    public bool CanMove;
+    public bool CanRotate;
 }
