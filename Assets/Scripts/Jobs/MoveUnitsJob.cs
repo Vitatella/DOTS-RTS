@@ -1,14 +1,17 @@
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
-using UnityEngine;
 
+[WithNone(typeof(IsDeadTag))]
 partial struct MoveUnitsJob : IJobEntity
 {
+    [ReadOnly] public CollisionWorld CollisionWorld;
+    [ReadOnly] public CollisionFilter CollisionFilter;
     public float DeltaTime;
 
-    public void Execute(ref LocalTransform transform, ref UnitMovement unitMovement, ref PhysicsVelocity physicsVelocity)
+    public void Execute(ref LocalTransform transform, ref UnitMovement unitMovement)
     {
         float3 targetPosition = unitMovement.DestinationPoint;
 
@@ -29,25 +32,35 @@ partial struct MoveUnitsJob : IJobEntity
             {
                 if (math.distance(targetPosition, transform.Position) > 1)
                 {
-                    physicsVelocity.Linear = math.normalize(targetPosition - transform.Position) * unitMovement.Speed;
-                    physicsVelocity.Linear.y = 0;
-                    unitMovement.IsMoving = true;
+                    var forward = math.mul(transform.Rotation, new float3(0, 0, 1));
+                    RaycastInput input = new RaycastInput()
+                    {
+                        Start = transform.Position,
+                        End = transform.Position + forward * 1,
+                        Filter = CollisionFilter
+                    };
+                    if (CollisionWorld.CastRay(input, out RaycastHit hit) == false)
+                    {
+                        transform.Position += DeltaTime * unitMovement.Speed * math.normalize(targetPosition - transform.Position);
+                        unitMovement.IsMoving = true;
+                    }
+                    else
+                    {
+                        unitMovement.IsMoving = false;
+                    }
                 }
                 else
                 {
-                    physicsVelocity.Linear = float3.zero;
                     unitMovement.IsMoving = false;
                 }
             }
             else
             {
-                physicsVelocity.Linear = float3.zero;
                 unitMovement.IsMoving = false;
             }
         }
         else
         {
-            physicsVelocity.Linear = float3.zero;
             unitMovement.IsMoving = false;
         }
     }

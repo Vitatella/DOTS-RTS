@@ -9,6 +9,7 @@ using VContainer;
 public class UnitsSelector : MonoBehaviour
 {
     [SerializeField] private float _multipleSelectionMinRectSize = 50;
+    [SerializeField] [Range(0, 5)] private int _fractionIndex;
     public event Action<Vector2> SelectionStarted;
     public event Action<Vector2> SelectionAreaChanged;
     public event Action SelectionEnd;
@@ -91,7 +92,7 @@ public class UnitsSelector : MonoBehaviour
 
         EntityManager entityManager = _world.EntityManager;
 
-        EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform, Unit>().Build(entityManager);
+        EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform, Unit>().WithNone<IsDeadTag>().Build(entityManager);
         NativeArray<Entity> entityArray = query.ToEntityArray(Allocator.Temp);
 
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
@@ -99,11 +100,13 @@ public class UnitsSelector : MonoBehaviour
         for (int i = 0; i < transforms.Length; i++)
         {
             Vector2 screenUnitPosition = Camera.main.WorldToScreenPoint(transforms[i].Position);
-            Debug.Log(screenUnitPosition);
             if (selectionArea.Contains(screenUnitPosition))
             {
-                entityManager.SetComponentEnabled<Selection>(entityArray[i], true);
-                IsUnitsSelected = true; 
+                if (entityManager.GetComponentData<Unit>(entityArray[i]).FractionIndex == _fractionIndex)
+                {
+                    entityManager.SetComponentEnabled<Selection>(entityArray[i], true);
+                    IsUnitsSelected = true;
+                }
             }
         }
     }
@@ -129,9 +132,12 @@ public class UnitsSelector : MonoBehaviour
         };
         if (collisionWorld.CastRay(raycastInput,out Unity.Physics.RaycastHit hit))
         {
-            entityManager.HasComponent<Unit>(hit.Entity);
-            entityManager.SetComponentEnabled<Selection>(hit.Entity, true);
-            IsUnitsSelected = true;
+            if (entityManager.HasComponent<Unit>(hit.Entity) && entityManager.GetComponentData<Unit>(hit.Entity).FractionIndex == _fractionIndex)
+            {
+                entityManager.SetComponentEnabled<Selection>(hit.Entity, true);
+                IsUnitsSelected = true;
+            }
+           
         }
     }
 
@@ -143,7 +149,6 @@ public class UnitsSelector : MonoBehaviour
         NativeArray<Entity> entityArray = query.ToEntityArray(Allocator.Temp);
         for (int i = 0; i < entityArray.Length; i++)
         {
-            Debug.Log(i);
             entityManager.SetComponentEnabled<Selection>(entityArray[i], false);
         }
         IsUnitsSelected = false;

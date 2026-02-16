@@ -22,5 +22,9 @@ partial struct UnitOrderJob : IJobEntity
                 movement.CanMove = true;
             }
         }
+        else
+        {
+            movement.CanMove = false;
+        }
     }
 }

@@ -15,6 +15,7 @@ class UnitOrderAuthoringBaker : Baker<UnitOrderAuthoring>
         AddComponent(entity, new UnitOrder()
         {
             DistanceToReachPoint = authoring.DistanceToReachPoint,
+            IsReachedDestinationPoint = true
         });
     }
 }

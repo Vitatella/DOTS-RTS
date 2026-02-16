@@ -13,6 +13,6 @@ partial struct DamageSystem : ISystem
         state.Dependency = new DamageJob()
         {
             ECB = ecb
-        }.ScheduleParallel(state.Dependency);
+        }.Schedule(state.Dependency);
     }
 }

@@ -75,7 +75,6 @@ public class TargetPointSetter : MonoBehaviour
             int positionIndex = 1;
             int currentRing = 1;
             float ringUnitsIncreaseMultiplier = 1.5f;
-            Debug.Log(positions[0]);
             while (positionIndex < unitsCount)
             {
                 float anglePerRing = positionsOnRing < (unitsCount - positionIndex) ? 360f / positionsOnRing : 360f / (unitsCount - positionIndex);
@@ -84,7 +83,6 @@ public class TargetPointSetter : MonoBehaviour
                     float3 position = targetPosition + math.rotate(quaternion.RotateY(math.radians(anglePerRing * i)), new float3(ringRadius * currentRing, 0, 0));
                     positions[positionIndex] = position;
                     positionIndex++;
-                    Debug.Log(position);
                     if (positionIndex == unitsCount) break;
                 }
                 currentRing++;
