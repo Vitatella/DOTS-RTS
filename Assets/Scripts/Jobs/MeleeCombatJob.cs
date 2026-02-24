@@ -8,16 +8,15 @@ using Unity.Transforms;
 [BurstCompile] 
 public partial struct MeleeCombatJob : IJobEntity
 {
-    public float DeltaTime;
-    [ReadOnly] public ComponentLookup<LocalTransform> LocalTransformLookup;
+    [ReadOnly] public ComponentLookup<LocalToWorld> LocalToWorldLookup;
     [ReadOnly] public BufferLookup<DamageBufferElement> DamageBufferLookup;
 
     public EntityCommandBuffer.ParallelWriter ECB;
     void Execute(AttackTag attackTag, Entity entity, in LocalTransform localTransform, in UnitAttack attack, in TargetFinder targetFinder, in UnitOrder order, [ChunkIndexInQuery] int chunkIndex)
     {
-        if (order.IsAttack && LocalTransformLookup.HasComponent(targetFinder.Target))
+        if (order.IsAttack && LocalToWorldLookup.HasComponent(targetFinder.Target))
         {
-            float3 targetPos = LocalTransformLookup[targetFinder.Target].Position;
+            float3 targetPos = LocalToWorldLookup[targetFinder.Target].Position;
             if (math.distancesq(localTransform.Position, targetPos) <= attack.Range * attack.Range)
             {
                 if (DamageBufferLookup.HasBuffer(targetFinder.Target))

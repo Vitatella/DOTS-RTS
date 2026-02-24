@@ -4,38 +4,46 @@ using Unity.Transforms;
 
 partial struct CombatSystem : ISystem
 {
-    private ComponentLookup<LocalTransform> _localTrasnformLookup;
+    private ComponentLookup<LocalToWorld> _localToWorldLookup;
     private BufferLookup<DamageBufferElement> _damageBufferLookup;
+    private ComponentLookup<Unit> _unitLookup;
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
-        _localTrasnformLookup = state.GetComponentLookup<LocalTransform>(true);
+        _localToWorldLookup = state.GetComponentLookup<LocalToWorld>(true);
         _damageBufferLookup = state.GetBufferLookup<DamageBufferElement>(true);
+        _unitLookup = state.GetComponentLookup<Unit>(true);
     }
 
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        _localTrasnformLookup.Update(ref state);
+        _localToWorldLookup.Update(ref state);
+        _unitLookup.Update(ref state);
 
         var ecbSingleton = SystemAPI.GetSingleton<BeginSimulationEntityCommandBufferSystem.Singleton>();
         var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
-        float deltaTime = SystemAPI.Time.DeltaTime;
-
         state.Dependency = 
         new CombatMovementJob()
         {
-            LocalTransformLookup = _localTrasnformLookup
+            LocalToWorldLookup = _localToWorldLookup
         }.ScheduleParallel(state.Dependency);
 
         _damageBufferLookup.Update(ref state);
         state.Dependency = new MeleeCombatJob()
         {
-            LocalTransformLookup = _localTrasnformLookup,
+            LocalToWorldLookup = _localToWorldLookup,
             DamageBufferLookup = _damageBufferLookup,
             ECB = ecb
 
+        }.ScheduleParallel(state.Dependency);
+
+        state.Dependency = new RangedCombatJob()
+        {
+            LocalToWorldLookup = _localToWorldLookup,
+            ECB = ecb,
+            UnitLookup = _unitLookup,
         }.ScheduleParallel(state.Dependency);
     }
 
