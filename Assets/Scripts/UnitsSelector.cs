@@ -9,7 +9,8 @@ using VContainer;
 public class UnitsSelector : MonoBehaviour
 {
     [SerializeField] private float _multipleSelectionMinRectSize = 50;
-    [SerializeField] [Range(0, 5)] private int _fractionIndex;
+    [SerializeField] UnitsManager _unitsManager;
+    [SerializeField] private InputManager _input;
     public event Action<Vector2> SelectionStarted;
     public event Action<Vector2> SelectionAreaChanged;
     public event Action SelectionEnd;
@@ -19,40 +20,18 @@ public class UnitsSelector : MonoBehaviour
     public Vector2 SelectionEndPoint { get; private set; }
 
     public bool IsUnitsSelected { get; private set; }
+    public bool IsNewUnitsSelected {  get; private set; }
 
 
-    private IInputService _input;
     private World _world;
 
-    [Inject]
-    public void Construct(IInputService input)
-    {
-        _input = input;
-    }
-
-    [Inject]
-    public void Construct(World world)
-    {
-        _world = world;
-        Debug.Log(_world.ToString());
-    }
 
     private void Start()
     {
-        _input.MouseButtonDown += OnMouseButtonDown;
-        _input.MouseButtonUp += OnMouseButtonUp;
-        _input.RightMouseButtonUp += ClearSelection;
+        _world = World.DefaultGameObjectInjectionWorld;
     }
 
-    private void OnDestroy()
-    {
-        _input.MouseButtonDown -= OnMouseButtonDown;
-        _input.MouseButtonUp -= OnMouseButtonUp;
-        _input.RightMouseButtonUp -= ClearSelection;
-    }
-
-
-    private void OnMouseButtonDown()
+    public void StartSelection()
     {
         SelectionStartPoint = _input.MousePosition;
         SelectionStarted?.Invoke(SelectionStartPoint);
@@ -68,11 +47,10 @@ public class UnitsSelector : MonoBehaviour
         }
     }
 
-    private void OnMouseButtonUp()
+    public void FinishSelection()
     {
         _isSelection = false;
         SelectionEnd?.Invoke();
-        Debug.Log(Vector2.Distance(SelectionStartPoint, SelectionEndPoint));
         if (Vector2.Distance(SelectionStartPoint, SelectionEndPoint) >= _multipleSelectionMinRectSize)
             SelectUnitsInsideArea();
         else
@@ -88,7 +66,7 @@ public class UnitsSelector : MonoBehaviour
             Mathf.Abs(SelectionStartPoint.y - SelectionEndPoint.y)
         );
 
-        Debug.Log($"{selectionArea.xMin}, {selectionArea.yMin},   {selectionArea.xMax}, {selectionArea.yMax}");
+
 
         EntityManager entityManager = _world.EntityManager;
 
@@ -97,18 +75,25 @@ public class UnitsSelector : MonoBehaviour
 
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
         Debug.Log(transforms.Length);
+        if (transforms.Length == 0)
+        {
+            IsNewUnitsSelected = false;
+            return;
+        }
         for (int i = 0; i < transforms.Length; i++)
         {
             Vector2 screenUnitPosition = Camera.main.WorldToScreenPoint(transforms[i].Position);
             if (selectionArea.Contains(screenUnitPosition))
             {
-                if (entityManager.GetComponentData<Unit>(entityArray[i]).FractionIndex == _fractionIndex)
+                if (entityManager.GetComponentData<Unit>(entityArray[i]).FractionIndex == _unitsManager.FractionIndex)
                 {
                     entityManager.SetComponentEnabled<Selection>(entityArray[i], true);
                     IsUnitsSelected = true;
+                    IsNewUnitsSelected = true;
                 }
             }
         }
+
     }
 
     private void SelectSingleUnit()
@@ -132,16 +117,20 @@ public class UnitsSelector : MonoBehaviour
         };
         if (collisionWorld.CastRay(raycastInput,out Unity.Physics.RaycastHit hit))
         {
-            if (entityManager.HasComponent<Unit>(hit.Entity) && entityManager.GetComponentData<Unit>(hit.Entity).FractionIndex == _fractionIndex)
+            if (entityManager.HasComponent<Unit>(hit.Entity) && entityManager.GetComponentData<Unit>(hit.Entity).FractionIndex == _unitsManager.FractionIndex)
             {
                 entityManager.SetComponentEnabled<Selection>(hit.Entity, true);
                 IsUnitsSelected = true;
+                IsNewUnitsSelected = true;
             }
-           
+        }
+        else
+        {
+            IsNewUnitsSelected = false;
         }
     }
 
-    private void ClearSelection()
+    public void ClearSelection()
     {
         EntityManager entityManager = _world.EntityManager;
 

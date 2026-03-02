@@ -25,7 +25,6 @@ public partial struct ProjectileMovementJob : IJobEntity
             {
                 if (DamageBufferLookup.HasBuffer(projectile.Target))
                 {
-                    Debug.Log("dealDamage");
                     ECB.AppendToBuffer(chunkIndex, projectile.Target, new DamageBufferElement()
                     {
                         Damage = projectile.Damage
@@ -38,7 +37,6 @@ public partial struct ProjectileMovementJob : IJobEntity
                 float3 direction = math.normalize(targetTransform.Position - transform.Position);
                 transform.Position += DeltaTime * projectile.Speed * direction;
                 transform.Rotation = quaternion.LookRotation(direction, math.up());
-                Debug.Log(transform.Position);
             }
         }
         else

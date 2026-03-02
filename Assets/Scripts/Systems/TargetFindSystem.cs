@@ -65,6 +65,11 @@ partial struct FindTarget : IJobEntity
         if (finder.NextUpdateTime > CurrentTime) return;
 
         finder.NextUpdateTime = CurrentTime + 1.0f;
+        if (finder.ForceTarget != Entity.Null)
+        {
+            finder.Target = finder.ForceTarget;
+            return;
+        }
 
         var input = new PointDistanceInput
         {

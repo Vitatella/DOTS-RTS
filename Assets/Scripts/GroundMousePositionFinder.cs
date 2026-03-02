@@ -4,12 +4,8 @@ using VContainer;
 public class GroundMousePositionFinder : MonoBehaviour
 {
     [SerializeField] private LayerMask _groundMask;
-    private IInputService _input;
-    [Inject]
-    public void Construct (IInputService inputService)
-    {
-        _input = inputService;
-    }
+    [SerializeField] private InputManager _input;
+
     public Vector3 GetGroundMousePosition()
     {
         Ray ray = Camera.main.ScreenPointToRay(_input.MousePosition);

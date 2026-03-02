@@ -118,7 +118,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 1
   m_Height: 1.7174522
   m_Direction: 1
   m_Center: {x: 0, y: 0.8780598, z: 0}
@@ -160,7 +160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6669e80c4e914f4cb5a613bbff23576, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitVisualizationAuthoring
-  Visual: {fileID: 4181513589200801276, guid: 7f12c5792318f9f4592d79b2e6bfadc7, type: 3}
+  Visual: {fileID: 2555339735694226040, guid: 08c62af9e30d70747b7ea9d261f61bd5, type: 3}
 --- !u!114 &4933518229756414792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227,7 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d332cd014cc5cc64ca616ff8a6119084, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackAuthoring
-  ProjectilePrefab: {fileID: 6854263821243181709, guid: 658c30c262aeb7c46900e66d2132e901, type: 3}
+  ProjectilePrefab: {fileID: 7842897996328339012, guid: 1ffc552ec95f1dc4ba5078ce935a05f6, type: 3}
   ProjectileSpeed: 10
   ProjectileSpawnHeight: 1.5
 --- !u!1 &4216278899256434621
