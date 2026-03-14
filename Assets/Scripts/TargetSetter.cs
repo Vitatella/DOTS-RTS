@@ -55,10 +55,12 @@ public class TargetSetter : MonoBehaviour
                 SetTarget(hit.Entity);
                 return true;
             }
+            SetTarget(Entity.Null);
             return false;
         }
         else
         {
+            SetTarget(Entity.Null);
             return false;
         }
     }
@@ -85,7 +87,6 @@ public class TargetSetter : MonoBehaviour
 
     public void SetTarget(Entity target)
     {
-        Debug.Log("trySetTarget");
         EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
         EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<UnitOrder, Selection, TargetFinder>().Build(entityManager);
 
@@ -94,7 +95,6 @@ public class TargetSetter : MonoBehaviour
         NativeArray<TargetFinder> targetFinderArray = query.ToComponentDataArray<TargetFinder>(Allocator.Temp);
         for (int i = 0; i < unitMovementArray.Length; i++)
         {
-            Debug.Log("trySetTargetwherhehrgwe");
             UnitOrder unitOrder = unitMovementArray[i];
             unitOrder.IsReachedDestinationPoint = true;
             var targetFinder = targetFinderArray[i];

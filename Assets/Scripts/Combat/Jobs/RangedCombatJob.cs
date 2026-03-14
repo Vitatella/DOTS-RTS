@@ -14,7 +14,7 @@ public partial struct RangedCombatJob : IJobEntity
     public EntityCommandBuffer.ParallelWriter ECB;
     public void Execute(Entity entity, in LocalTransform localTransform, in UnitAttack attack, in TargetFinder targetFinder, in UnitOrder order, [ChunkIndexInQuery] int chunkIndex, RangedAttack rangedAttack)
     {
-        if (order.IsAttack && LocalToWorldLookup.HasComponent(targetFinder.Target))
+        if (targetFinder.Target != Entity.Null && order.IsAttack && LocalToWorldLookup.HasComponent(targetFinder.Target))
         {
             UnitLookup.TryGetComponent(targetFinder.Target, out Unit unit);
 

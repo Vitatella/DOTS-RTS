@@ -19,7 +19,7 @@ public partial struct ProjectileMovementJob : IJobEntity
 
     public void Execute(in Projectile projectile, ref LocalTransform transform, Entity entity, [ChunkIndexInQuery] int chunkIndex)
     {
-        if (projectile.Target != Entity.Null && LocalToWorldLookup.TryGetComponent(projectile.TargetPoint, out LocalToWorld targetTransform))
+        if (projectile.Target != Entity.Null && projectile.TargetPoint != Entity.Null && LocalToWorldLookup.TryGetComponent(projectile.TargetPoint, out LocalToWorld targetTransform))
         {
             if (math.distancesq(transform.Position, targetTransform.Position) <= DistanceToDealDamage * DistanceToDealDamage)
             {

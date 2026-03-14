@@ -25,7 +25,7 @@ public class UnitsManager : MonoBehaviour
         else
         {
             _unitsSelector.FinishSelection();
-            if (_unitsSelector.IsNewUnitsSelected == false && _unitsSelector.IsUnitsSelected == true)
+            if (_unitsSelector.IsUnitsSelected == true && _unitsSelector.IsNewUnitsSelected == false)
             {
                 _targetPointSetter.SetTargetPosition();
             }

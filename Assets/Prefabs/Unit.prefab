@@ -58,7 +58,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveSpeedAuthoring
   Speed: 2
-  RotationSpeed: 2
+  RotationSpeed: 4
 --- !u!54 &716468323321710586
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -118,8 +118,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1
-  m_Height: 1.7174522
+  m_Radius: 0.6
+  m_Height: 1.8
   m_Direction: 1
   m_Center: {x: 0, y: 0.8780598, z: 0}
 --- !u!114 &8611398171604799404
@@ -188,7 +188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAttackAuthoring
   Range: 2
-  Damage: 1
+  Damage: 15
 --- !u!114 &3046891347770066417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -213,7 +213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fa77eca22fe6a042b6a0766ef9e0c9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthAuthoring
-  MaxHealth: 100
+  MaxHealth: 60
 --- !u!114 &8390332362195277779
 MonoBehaviour:
   m_ObjectHideFlags: 0

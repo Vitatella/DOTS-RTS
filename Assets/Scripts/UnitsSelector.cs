@@ -14,14 +14,13 @@ public class UnitsSelector : MonoBehaviour
     public event Action<Vector2> SelectionStarted;
     public event Action<Vector2> SelectionAreaChanged;
     public event Action SelectionEnd;
+    public bool IsNewUnitsSelected { get; private set; }
 
     private bool _isSelection;
     public Vector2 SelectionStartPoint {  get; private set; }
     public Vector2 SelectionEndPoint { get; private set; }
 
     public bool IsUnitsSelected { get; private set; }
-    public bool IsNewUnitsSelected {  get; private set; }
-
 
     private World _world;
 
@@ -66,18 +65,18 @@ public class UnitsSelector : MonoBehaviour
             Mathf.Abs(SelectionStartPoint.y - SelectionEndPoint.y)
         );
 
-
+        IsNewUnitsSelected = false;
 
         EntityManager entityManager = _world.EntityManager;
 
         EntityQuery query = new EntityQueryBuilder(Allocator.Temp).WithAll<LocalTransform, Unit>().WithNone<IsDeadTag>().Build(entityManager);
         NativeArray<Entity> entityArray = query.ToEntityArray(Allocator.Temp);
 
-        NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-        Debug.Log(transforms.Length);
+       NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+        
         if (transforms.Length == 0)
         {
-            IsNewUnitsSelected = false;
+            IsUnitsSelected = false;
             return;
         }
         for (int i = 0; i < transforms.Length; i++)
@@ -85,11 +84,17 @@ public class UnitsSelector : MonoBehaviour
             Vector2 screenUnitPosition = Camera.main.WorldToScreenPoint(transforms[i].Position);
             if (selectionArea.Contains(screenUnitPosition))
             {
+
+
                 if (entityManager.GetComponentData<Unit>(entityArray[i]).FractionIndex == _unitsManager.FractionIndex)
                 {
+                    if (IsNewUnitsSelected == false)
+                    {
+                        ClearSelection();
+                        IsUnitsSelected = true;
+                        IsNewUnitsSelected = true;
+                    }
                     entityManager.SetComponentEnabled<Selection>(entityArray[i], true);
-                    IsUnitsSelected = true;
-                    IsNewUnitsSelected = true;
                 }
             }
         }
@@ -98,6 +103,7 @@ public class UnitsSelector : MonoBehaviour
 
     private void SelectSingleUnit()
     {
+        IsNewUnitsSelected = false;
         EntityManager entityManager = _world.EntityManager;
         EntityQuery entityQuery = entityManager.CreateEntityQuery(typeof(PhysicsWorldSingleton));
         PhysicsWorldSingleton physicsWorldSingleton = entityQuery.GetSingleton<PhysicsWorldSingleton>();
@@ -119,14 +125,11 @@ public class UnitsSelector : MonoBehaviour
         {
             if (entityManager.HasComponent<Unit>(hit.Entity) && entityManager.GetComponentData<Unit>(hit.Entity).FractionIndex == _unitsManager.FractionIndex)
             {
+                ClearSelection();
                 entityManager.SetComponentEnabled<Selection>(hit.Entity, true);
                 IsUnitsSelected = true;
                 IsNewUnitsSelected = true;
             }
-        }
-        else
-        {
-            IsNewUnitsSelected = false;
         }
     }
 
