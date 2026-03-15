@@ -4,31 +4,30 @@ using UnityEngine.InputSystem;
 
 public class InputManager : MonoBehaviour
 {
-    //[SerializeField] private TargetPointSetter _targetSetter;
-    //public static InputManager Instance;
+    public Vector2 MousePosition { get; private set; }
+    public Vector2 MoveDirection { get; private set; }
 
-    //public event Action Click;
-    //public event Action MouseButtonDown, MouseButtonUp;
-
-    //private void Awake()
-    //{
-    //    if (Instance == null)
-    //        Instance = this;
-    //    else Destroy(gameObject);
-    //}
+    public event Action<bool> ClearSelectionButtonPressed;
+    public event Action<bool> SelectionButtonPressed;
 
 
-    //public Vector2 MousePosition { get; private set; }
+    public void OnMouseMove(InputValue inputValue)
+    {
+        MousePosition = inputValue.Get<Vector2>();
+    }
 
-    //public void OnMouseMove(InputValue value)
-    //{
-    //    MousePosition = value.Get<Vector2>();
-    //}
+    public void OnSelect(InputValue inputValue)
+    {
+        SelectionButtonPressed?.Invoke(inputValue.isPressed);
+    }
 
+    public void OnClearSelection(InputValue inputValue)
+    {
+        ClearSelectionButtonPressed?.Invoke(inputValue.isPressed);
+    }
 
-    //private void Update()
-    //{
-    //    if (Input.GetMouseButtonDown(0)) MouseButtonDown?.Invoke();
-    //    if (Input.GetMouseButtonUp(0)) MouseButtonUp?.Invoke();
-    //}
+    public void OnMove(InputValue inputValue)
+    {
+        MoveDirection = inputValue.Get<Vector2>();
+    }
 }

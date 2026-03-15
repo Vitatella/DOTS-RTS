@@ -8,14 +8,14 @@ using Unity.Transforms;
 [BurstCompile]
 partial struct CombatMovementJob : IJobEntity
 {
-    [ReadOnly] public ComponentLookup<LocalTransform> LocalTransformLookup;
+    [ReadOnly] public ComponentLookup<LocalToWorld> LocalToWorldLookup;
 
     public void Execute(in LocalTransform localTransform, in TargetFinder targetFinder, ref UnitMovement movement, ref UnitOrder order, in UnitAttack attack)
     {
         if (order.IsReachedDestinationPoint == false) return;
         if (targetFinder.Target != Entity.Null)
         {
-            if (LocalTransformLookup.TryGetComponent(targetFinder.Target, out var targetTransform))
+            if (LocalToWorldLookup.TryGetComponent(targetFinder.Target, out var targetTransform))
             {
                 float distance = math.distance(localTransform.Position, targetTransform.Position);
                 movement.DestinationPoint = targetTransform.Position;

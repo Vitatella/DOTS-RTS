@@ -1,25 +1,28 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
+using UnityEngine;
 
 partial struct TargetFindSystem : ISystem
 {
+
+
     private ComponentLookup<Unit> _unitLookup;
     private ComponentLookup<IsDeadTag> _isDeadLookup;
-    private CollisionFilter _collisionFilter;
+    private EntityQuery _query;
+
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
         _unitLookup = state.GetComponentLookup<Unit>(true);
         _isDeadLookup = state.GetComponentLookup<IsDeadTag>(true);
-        _collisionFilter = new CollisionFilter()
-        {
-            BelongsTo = ~7u, 
-            CollidesWith = 1 << 7,
-            GroupIndex = 0
-        };
+
+        _query = state.GetEntityQuery(
+        ComponentType.ReadOnly<Unit>(),
+        ComponentType.ReadOnly<LocalToWorld>());
     }
 
     [BurstCompile]
@@ -28,14 +31,14 @@ partial struct TargetFindSystem : ISystem
         _unitLookup.Update(ref state);
         _isDeadLookup.Update(ref state);
 
-        var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-
         float currentTime = (float)SystemAPI.Time.ElapsedTime;
 
+        NativeArray<LocalToWorld> localToWorldArray = _query.ToComponentDataArray<LocalToWorld>(Allocator.TempJob);
+        NativeArray<Entity> unitEntitesArray = _query.ToEntityArray(Allocator.TempJob);
         state.Dependency = new FindTarget()
         {
-            CollisionWorld = physicsWorld,
-            TargetFilter = _collisionFilter,
+            AllUnitsEntities = unitEntitesArray,
+            AllUnitsTransforms = localToWorldArray,
             UnitLookup = _unitLookup,
             CurrentTime = currentTime,
             IsDeadTagLookup = _isDeadLookup,
@@ -48,12 +51,12 @@ partial struct TargetFindSystem : ISystem
 [BurstCompile]
 partial struct FindTarget : IJobEntity
 {
-    [ReadOnly] public CollisionWorld CollisionWorld;
+    [ReadOnly] public NativeArray<LocalToWorld> AllUnitsTransforms;
+    [ReadOnly] public NativeArray<Entity> AllUnitsEntities;
     [ReadOnly] public ComponentLookup<Unit> UnitLookup;
-    [ReadOnly] public CollisionFilter TargetFilter;
     [ReadOnly] public ComponentLookup<IsDeadTag> IsDeadTagLookup;
     [ReadOnly] public float CurrentTime;
-    void Execute(Entity entity, in LocalToWorld worldTransform, ref TargetFinder finder, in Unit unit)
+    void Execute(Entity entity, in LocalToWorld localToWorld, ref TargetFinder finder, in Unit unit)
     {
         if (finder.NextUpdateTime == 0)
         {
@@ -65,39 +68,36 @@ partial struct FindTarget : IJobEntity
         if (finder.NextUpdateTime > CurrentTime) return;
 
         finder.NextUpdateTime = CurrentTime + 1.0f;
-
-        var input = new PointDistanceInput
+        if (finder.ForceTarget != Entity.Null)
         {
-            Position = worldTransform.Position,
-            MaxDistance = finder.SearchDistance,
-            Filter = TargetFilter
-        };
+            finder.Target = finder.ForceTarget;
+            return;
+        }
+        float squareSearchRange = finder.SearchDistance * finder.SearchDistance;
 
-        NativeList<DistanceHit> allHits = new NativeList<DistanceHit>(Allocator.TempJob);
-        if (CollisionWorld.CalculateDistance(input, ref allHits))
+        float closestSquareDistance = float.MaxValue;
+        Entity closestEntity = Entity.Null;
+
+        for (int i = 0; i < AllUnitsTransforms.Length; i++)
         {
-            float closestDist = float.MaxValue;
-            Entity closestEntity = Entity.Null;
-
-            foreach (var hit in allHits)
+            if (AllUnitsTransforms[i].Position.Equals(localToWorld.Position)) continue;
+            float distanceSq = math.distancesq(AllUnitsTransforms[i].Position, localToWorld.Position);
+            if (distanceSq <= squareSearchRange)
             {
-                if (hit.Entity == entity) continue;
-
-                if (IsDeadTagLookup.HasComponent(hit.Entity) == false && UnitLookup.HasComponent(hit.Entity))
+                if (IsDeadTagLookup.HasComponent(AllUnitsEntities[i]) == false && UnitLookup.HasComponent(AllUnitsEntities[i]))
                 {
-                    var targetUnit = UnitLookup[hit.Entity];
+                    var targetUnit = UnitLookup[AllUnitsEntities[i]];
 
                     if (targetUnit.FractionIndex != unit.FractionIndex)
                     {
-                        if (hit.Distance < closestDist)
+                        if (distanceSq < closestSquareDistance)
                         {
-                            closestDist = hit.Distance;
-                            closestEntity = hit.Entity;
+                            closestSquareDistance = distanceSq;
+                            closestEntity = AllUnitsEntities[i];
                         }
                     }
                 }
             }
-            allHits.Dispose();
             finder.Target = closestEntity;
         }
     }

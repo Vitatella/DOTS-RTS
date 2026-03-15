@@ -2,6 +2,10 @@ using Unity.Burst;
 using Unity.Entities;
 
 [UpdateAfter(typeof(UnitAnimationSystem))]
+[UpdateAfter(typeof(ProjectileMoveSystem))]
+[UpdateAfter(typeof(CombatSystem))]
+[UpdateAfter(typeof(DamageSystem))]
+
 partial struct DeathSystem : ISystem
 {
 

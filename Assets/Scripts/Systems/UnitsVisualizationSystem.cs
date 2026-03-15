@@ -26,8 +26,12 @@ public partial struct UnitsVisualizationSystem : ISystem
             unitVisual.VisualObject = playerVisualGameObject;
             ecb.AddComponent(entity, new AnimatorReference()
             {
-                Animator = playerVisualGameObject.GetComponent<Animator>()
+                Animator = playerVisualGameObject.GetComponent<Animator>(),
+                IsMovingHash = Animator.StringToHash("IsMoving"),
+                IsAttackHash = Animator.StringToHash("IsAttack"),
+                IsDeadHash = Animator.StringToHash("IsDead")
             });
+            ecb.AddComponent(entity, new AnimatorCache());
             playerVisualGameObject.GetComponent<UnitEntityBinding>().SetEntity(entity);
 
         }

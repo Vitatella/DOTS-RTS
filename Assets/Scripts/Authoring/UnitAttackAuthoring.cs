@@ -4,7 +4,6 @@ using UnityEngine;
 class UnitAttackAuthoring : MonoBehaviour
 {
     public float Range;
-    public float Rate;
     public float Damage;
 }
 
@@ -15,7 +14,7 @@ class UnitAttackAuthoringBaker : Baker<UnitAttackAuthoring>
         Entity entity = GetEntity(TransformUsageFlags.Dynamic);
         AddComponent(entity, new UnitAttack()
         {
-            Damage = authoring.Damage, Rate = authoring.Rate, Range = authoring.Range
+            Damage = authoring.Damage, Range = authoring.Range
         });
     }
 }
